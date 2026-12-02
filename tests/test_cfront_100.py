@@ -31,6 +31,9 @@ from picoscript_cfront import (  # noqa: E402
     compile_c,
     tokenize,
 )
+from picoscript_il import lower_to_bytecode_safe  # noqa: E402
+from picoscript import decode_instruction  # noqa: E402
+from picoscript_lang import EXT_HOST_HOOK_BASE, HOST_HOOK_CODES  # noqa: E402
 
 
 class _NoneStmtParser(Parser):
@@ -72,6 +75,24 @@ def test_bare_block_and_server_main_lower_cleanly():
     il = compile_c("{ int x; } Server.Main { int y; }")
     assert any(ins.op == "const" and ins.dst.name == "x" and ins.imm == 0 for ins in il)
     assert any(ins.op == "const" and ins.dst.name == "y" and ins.imm == 0 for ins in il)
+
+
+def test_span_alloc_compiles_to_canonical_hook_with_size_and_result_registers():
+    il = compile_c("int fixtureWorkspace = Span.Alloc(32768);")
+    alloc = next(ins for ins in il if ins.op == "host" and ins.ns == "Span" and ins.method == "Alloc")
+    assert len(alloc.args) == 1
+    assert alloc.dst is not None
+
+    hook = HOST_HOOK_CODES[("Span", "Alloc")]
+    encoded = next(
+        decode_instruction(word)
+        for word in lower_to_bytecode_safe(il, opt=False)
+        if decode_instruction(word)["imm16"] == EXT_HOST_HOOK_BASE | hook
+    )
+    assert hook == 0x10A
+    assert encoded["rd"] != 0
+    assert 0 <= encoded["rs1"] < 16
+    assert encoded["rs2"] == 0
 
 
 def test_exprstmt_none_break_continue_and_unknown_statement_errors():

@@ -3,7 +3,7 @@
 """tests/test_v1_host_hook_encoding.py -- cover all host-hook argument packing in picoscript_lang.py.
 
 Exercises every namespace branch in _compile_host_hook: Kernel, Queue, Random,
-Context, Io, Memory (Arena*), Span (Make/Slice/Len/Get/Materialize),
+Context, Io, Memory (Arena*), Span (Alloc/Make/Slice/Len/Get/Materialize),
 Descriptor (Make/SetFlags/Get*), Lease (Acquire/Release/Validate/GetSpan/GetTypeHint),
 Storage (GetSchemaForPack/SetSchemaForPack/AddCard/UpdateCard/DeleteCard/PatchCard/ReadCard/QueryCard).
 """
@@ -13,7 +13,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from picoscript_lang import Compiler  # noqa: E402
+import picoscript as isa  # noqa: E402
+from picoscript_lang import (
+    Compiler, EXT_HOST_HOOK_BASE, HOST_HOOK_CODES,
+)  # noqa: E402
 
 
 def cv1(src):
@@ -109,6 +112,13 @@ def test_memory_get():
 
 def test_span_make():
     assert len(cv1("Span.Make(R0, R1, R2);")) == 1
+
+def test_span_alloc_encodes_size_and_result_register():
+    words = cv1("Span.Alloc(R1, R2);")
+    decoded = isa.decode_instruction(words[0])
+    assert HOST_HOOK_CODES[("Span", "Alloc")] == 0x10A
+    assert decoded["imm16"] == EXT_HOST_HOOK_BASE | 0x10A
+    assert (decoded["rs1"], decoded["rs2"], decoded["rd"]) == (1, 0, 2)
 
 def test_span_slice():
     assert len(cv1("Span.Slice(R0, R1, R2);")) == 1

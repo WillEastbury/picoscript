@@ -448,6 +448,7 @@ NAMESPACE_MAP = {
         "Get":        OP_NOOP,  # Get(addr) -> read one byte
     },
     "Span": {
+        "Alloc":        OP_NOOP,  # Alloc(bytes) -> zeroed arena span
         "Make":        OP_NOOP,
         "Slice":       OP_NOOP,  # Slice(span, offset) -> zero-copy sub-span view
         "Materialize": OP_NOOP,  # Materialize(span) -> memcpy to a new contiguous span
@@ -852,6 +853,7 @@ HOST_HOOK_CODES = {
     ("Span", "Len"):            0x43,
     ("Span", "Get"):            0x44,
     ("Span", "Append"):         0x0108,
+    ("Span", "Alloc"):          0x010A,
     # Descriptor hooks (0x50-0x55)
     ("Descriptor", "Make"):     0x50,
     ("Descriptor", "SetFlags"): 0x51,
@@ -2806,6 +2808,7 @@ class Compiler:
           Memory.ArenaReset(Rarena)                 -> rs1=Rarena
           Memory.ArenaStats(Rarena, Rout)           -> rs1=Rarena, rd=Rout
           Span.Make(Rptr, Rlen, Rspan)              -> rs1=Rptr, rs2=Rlen, rd=Rspan
+          Span.Alloc(Rbytes, RspanOut)              -> rs1=Rbytes, rd=RspanOut
           Span.Slice(Rspan, Roff, Rout)             -> rs1=Rspan, rs2=Roff, rd=Rout
           Descriptor.Make(Rptr, Rlen, Rdesc)        -> rs1=Rptr, rs2=Rlen, rd=Rdesc
           Descriptor.SetFlags(Rdesc, Rflags)        -> rs1=Rdesc, rs2=Rflags
@@ -2914,7 +2917,14 @@ class Compiler:
                     raise SyntaxError("Memory.ArenaStats args must be registers")
                 rs1, rd = v0, v1
         elif namespace == "Span":
-            if method == "Make":
+            if method == "Alloc":
+                if len(args) != 2:
+                    raise SyntaxError("Span.Alloc requires 2 register args (Rbytes, RspanOut)")
+                m0, v0 = parse_arg(args[0]); m1, v1 = parse_arg(args[1])
+                if m0 != "reg" or m1 != "reg":
+                    raise SyntaxError("Span.Alloc args must be registers")
+                rs1, rd = v0, v1
+            elif method == "Make":
                 if len(args) != 3:
                     raise SyntaxError("Span.Make requires 3 register args (Rptr, Rlen, RspanOut)")
                 m0, v0 = parse_arg(args[0]); m1, v1 = parse_arg(args[1]); m2, v2 = parse_arg(args[2])
