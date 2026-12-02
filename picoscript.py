@@ -387,22 +387,22 @@ def disassemble(program):
         name = OPCODE_NAMES.get(op, f"OP_{op:X}")
 
         if op == OP_DSP:
-            dsp_name = DSP_NAMES.get(d["rs2"], f"SUB_{d["rs2"]:X}")
-            lines.append(f"  {i:3d}: DSP.{dsp_name:10s} R{d["rd"]}, R{d["rs1"]}")
+            dsp_name = DSP_NAMES.get(d["rs2"], f"SUB_{d['rs2']:X}")
+            lines.append(f"  {i:3d}: DSP.{dsp_name:10s} R{d['rd']}, R{d['rs1']}")
         elif op == OP_BRANCH:
-            cond = BRANCH_NAMES.get(d["rs2"], f"?{d["rs2"]}")
+            cond = BRANCH_NAMES.get(d["rs2"], f"?{d['rs2']}")
             offset = d["imm16"] if d["imm16"] < 0x8000 else d["imm16"] - 0x10000
-            lines.append(f"  {i:3d}: BRANCH.{cond:4s}  R{d["rd"]}, R{d["rs1"]}, {offset:+d}")
+            lines.append(f"  {i:3d}: BRANCH.{cond:4s}  R{d['rd']}, R{d['rs1']}, {offset:+d}")
         elif op == OP_LOAD and d["rs2"] == ADDR_REGISTER:
-            lines.append(f"  {i:3d}: LOAD         R{d["rd"]}, [R{d["rs1"]}]")
+            lines.append(f"  {i:3d}: LOAD         R{d['rd']}, [R{d['rs1']}]")
         elif op == OP_PIPE and d["rs2"] == ADDR_REGISTER:
-            lines.append(f"  {i:3d}: PIPE         [R{d["rs1"]}]")
+            lines.append(f"  {i:3d}: PIPE         [R{d['rs1']}]")
         elif op in (OP_LOAD, OP_SAVE, OP_PIPE, OP_CALL):
-            lines.append(f"  {i:3d}: {name:12s} R{d["rd"]}, {d["imm16"]}")
+            lines.append(f"  {i:3d}: {name:12s} R{d['rd']}, {d['imm16']}")
         elif op in (OP_ADD, OP_SUB, OP_MUL, OP_DIV):
-            lines.append(f"  {i:3d}: {name:12s} R{d["rd"]}, R{d["rs1"]}, {d["imm16"]}")
+            lines.append(f"  {i:3d}: {name:12s} R{d['rd']}, R{d['rs1']}, {d['imm16']}")
         elif op == OP_INC:
-            lines.append(f"  {i:3d}: INC          R{d["rd"]}")
+            lines.append(f"  {i:3d}: INC          R{d['rd']}")
         elif op == OP_JUMP and d["rs2"] == ADDR_REGISTER:
             lines.append(f"  {i:3d}: JUMP         [R{d['rs1']}]")
         elif op == OP_JUMP and d["rs2"] == ADDR_REG_OFF:
@@ -412,9 +412,9 @@ def disassemble(program):
         elif op in (OP_RETURN, OP_NOOP, OP_WAIT):
             lines.append(f"  {i:3d}: {name}")
         elif op == OP_RAISE:
-            lines.append(f"  {i:3d}: RAISE        #{d["imm16"]}")
+            lines.append(f"  {i:3d}: RAISE        #{d['imm16']}")
         else:
-            lines.append(f"  {i:3d}: {name:12s} R{d["rd"]}, R{d["rs1"]}, {d["imm16"]}")
+            lines.append(f"  {i:3d}: {name:12s} R{d['rd']}, R{d['rs1']}, {d['imm16']}")
     return "\n".join(lines)
 
 
