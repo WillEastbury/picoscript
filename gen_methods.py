@@ -74,7 +74,7 @@ for ns_name in sorted(ns_map.keys()):
     conformance = conformance_map.get(ns_name, 'L0')
     
     markdown += f"## {ns_name}\n\n"
-    markdown += f"**Conformance Level:** {conformance}  \n"
+    markdown += f"**Conformance Level:** {conformance}<br>\n"
     markdown += f"**Methods:** {len(ns)}\n\n"
     
     # Summary

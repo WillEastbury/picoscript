@@ -12,7 +12,7 @@
 /* Module container (INV-23): wire format shared with pico_module.py / picovm.js. */
 #define PV_MODULE_MAGIC 0x50534331
 #define PV_MODULE_ABI_VERSION 1
-#define PV_HOOK_TABLE_VERSION 0xE55B3B70
+#define PV_HOOK_TABLE_VERSION 0xB20F41C3
 
 #define PV_HOOK_KERNEL_WAITIRQ                   0x01
 #define PV_HOOK_KERNEL_WAITSWIRQ                 0x02
@@ -246,6 +246,8 @@
 #define PV_HOOK_COMPRESS_DEFLATECOMPRESS         0x106
 #define PV_HOOK_COMPRESS_DEFLATEDECOMPRESS       0x107
 #define PV_HOOK_SPAN_APPEND                      0x108
+#define PV_HOOK_SPAN_SET                         0x109
+#define PV_HOOK_SPAN_ALLOC                       0x10A
 #define PV_HOOK_X509_FETCHCERTIFICATE            0x110
 #define PV_HOOK_X509_STORECERTIFICATE            0x111
 #define PV_HOOK_X509_GENERATECSR                 0x112
@@ -557,6 +559,11 @@
 #define PV_HOOK_MAP_VALSPANAT                    0x338
 #define PV_HOOK_MAP_VALISSPAN                    0x339
 #define PV_HOOK_MAP_USE                          0x33A
+#define PV_HOOK_QUEUE_NEW                        0x33B
+#define PV_HOOK_QUEUE_FREE                       0x33C
+#define PV_HOOK_QUEUE_PUSH                       0x33D
+#define PV_HOOK_QUEUE_POP                        0x33E
+#define PV_HOOK_QUEUE_COUNT                      0x33F
 #define PV_HOOK_JSON_PARSE                       0x340
 #define PV_HOOK_BINARY_PARSECARD                 0x341
 #define PV_HOOK_BINARY_SERIALIZECARD             0x342
@@ -572,6 +579,14 @@
 #define PV_HOOK_DECIMAL_DIV                      0x355
 #define PV_HOOK_DECIMAL_COMPARE                  0x356
 #define PV_HOOK_DECIMAL_TOINT                    0x357
+#define PV_HOOK_TOPIC_NEW                        0x358
+#define PV_HOOK_TOPIC_FREE                       0x359
+#define PV_HOOK_TOPIC_PUBLISH                    0x35A
+#define PV_HOOK_TOPIC_SUBSCRIBE                  0x35B
+#define PV_HOOK_TOPIC_RECEIVE                    0x35C
+#define PV_HOOK_TOPIC_PENDING                    0x35D
+#define PV_HOOK_TOPIC_UNSUBSCRIBE                0x35E
+#define PV_HOOK_TOPIC_DROPPED                    0x35F
 #define PV_HOOK_MEDIA_SETSHAPE                   0x360
 #define PV_HOOK_MEDIA_GRAYDELTAENCODE            0x361
 #define PV_HOOK_MEDIA_GRAYDELTADECODE            0x362
@@ -617,6 +632,26 @@
 #define PV_HOOK_NET_DATAGRAMSETPEER              0x38E
 #define PV_HOOK_NET_DATAGRAMSEND                 0x38F
 #define PV_HOOK_NET_DATAGRAMCLOSE                0x390
+#define PV_HOOK_BITLINEAR_MATVECI2S              0x391
+#define PV_HOOK_SHAREDTOPIC_OPEN                 0x392
+#define PV_HOOK_SHAREDTOPIC_CLOSE                0x393
+#define PV_HOOK_SHAREDTOPIC_LEAVE                0x394
+#define PV_HOOK_SHAREDTOPIC_PUBLISH              0x395
+#define PV_HOOK_SHAREDTOPIC_TAKE                 0x396
+#define PV_HOOK_SHAREDTOPIC_DROPPED              0x397
+#define PV_HOOK_METRIC_REGISTER                  0x398
+#define PV_HOOK_METRIC_INCREMENT                 0x399
+#define PV_HOOK_METRIC_SET                       0x39A
+#define PV_HOOK_METRIC_READ                      0x39B
+#define PV_HOOK_LOG_READ                         0x39C
+#define PV_HOOK_LOG_TAIL                         0x39D
+#define PV_HOOK_LOG_REGISTER                     0x39E
+#define PV_HOOK_LOG_WRITENAMED                   0x39F
+#define PV_HOOK_METRIC_SETNAMED                  0x3A0
+#define PV_HOOK_METRIC_INCREMENTNAMED            0x3A1
+#define PV_HOOK_METRIC_READNAMED                 0x3A2
+#define PV_HOOK_LOG_READNAMED                    0x3A3
+#define PV_HOOK_LOG_TAILNAMED                    0x3A4
 #define PV_HOOK_BLOCK_READY                      0x3D0
 #define PV_HOOK_BLOCK_BLOCKSIZE                  0x3D1
 #define PV_HOOK_BLOCK_SIZELOW                    0x3D2
@@ -630,6 +665,22 @@
 #define PV_HOOK_BLOCK_READBLOCKS                 0x3DA
 #define PV_HOOK_BLOCK_WRITEBLOCKS                0x3DB
 #define PV_HOOK_BLOCK_STATUS                     0x3DC
+#define PV_HOOK_MODELFIFO_ROUTE                  0x3E0
+#define PV_HOOK_MODELFIFO_SUBMIT                 0x3E1
+#define PV_HOOK_MODELFIFO_SUBMITBATCH            0x3E2
+#define PV_HOOK_MODELFIFO_DRAIN                  0x3E3
+#define PV_HOOK_MODELFIFO_AT                     0x3E4
+#define PV_HOOK_MODELFIFO_ACK                    0x3E5
+#define PV_HOOK_MODELFIFO_PUBLISHED              0x3E6
+#define PV_HOOK_MODELFIFO_CONSUMED               0x3E7
+#define PV_HOOK_MODELFIFO_STATUS                 0x3E8
+#define PV_HOOK_MODELFIFO_FROM                   0x3E9
+#define PV_HOOK_TENSOR_MATVECPINNED              0x3EA
+#define PV_HOOK_TENSOR_SELECTEDBACKEND           0x3EB
+#define PV_HOOK_EXECSCHED_SUBMIT                 0x3EC
+#define PV_HOOK_EXECSCHED_REPLY                  0x3ED
+#define PV_HOOK_EXECSCHED_WHERE                  0x3EE
+#define PV_HOOK_EXECSCHED_REUSE                  0x3EF
 #define PV_HOOK_DB_READ                          0x400
 #define PV_HOOK_DB_INSERT                        0x401
 #define PV_HOOK_DB_WRITE                         0x402
@@ -654,6 +705,12 @@
 #define PV_HOOK_DB_FIELD                         0x415
 #define PV_HOOK_DB_CONST                         0x416
 #define PV_HOOK_DB_EQ                            0x417
+#define PV_HOOK_FILE_REQUEST                     0x418
+#define PV_HOOK_SECRET_CLOSE                     0x419
+#define PV_HOOK_SECRET_ENCRYPT                   0x41A
+#define PV_HOOK_SECRET_DECRYPT                   0x41B
+#define PV_HOOK_SECRET_WRAP                      0x41C
+#define PV_HOOK_SECRET_UNWRAP                    0x41D
 #define PV_HOOK_DB_WHERE                         0x420
 #define PV_HOOK_DB_SELECT                        0x421
 #define PV_HOOK_DB_ORDER                         0x422
@@ -662,6 +719,22 @@
 #define PV_HOOK_DB_PLAN                          0x425
 #define PV_HOOK_DB_CURRENT                       0x426
 #define PV_HOOK_DB_CARDID                        0x427
+#define PV_HOOK_STACK_NEW                        0x430
+#define PV_HOOK_STACK_FREE                       0x431
+#define PV_HOOK_STACK_PUSH                       0x432
+#define PV_HOOK_STACK_POP                        0x433
+#define PV_HOOK_STACK_COUNT                      0x434
+#define PV_HOOK_SHAREDQUEUE_OPEN                 0x435
+#define PV_HOOK_SHAREDQUEUE_CLOSE                0x436
+#define PV_HOOK_SHAREDQUEUE_LEAVE                0x437
+#define PV_HOOK_SHAREDQUEUE_PUBLISH              0x438
+#define PV_HOOK_SHAREDQUEUE_SEND                 0x439
+#define PV_HOOK_SHAREDQUEUE_TAKE                 0x43A
+#define PV_HOOK_SHAREDQUEUE_VALUE                0x43B
+#define PV_HOOK_SHAREDQUEUE_ACK                  0x43C
+#define PV_HOOK_SHAREDQUEUE_RETRY                0x43D
+#define PV_HOOK_SHAREDQUEUE_EXPIRE               0x43E
+#define PV_HOOK_SHAREDQUEUE_DROPPED              0x43F
 #define PV_HOOK_STORAGE_FULLTEXTFIELD            0x500
 #define PV_HOOK_STORAGE_FULLTEXTMODE             0x501
 #define PV_HOOK_STORAGE_FULLTEXTUPSERT           0x502
@@ -682,12 +755,40 @@
 #define PV_HOOK_STORAGE_PAGESEAL                 0x511
 #define PV_HOOK_STORAGE_PAGEVERIFY               0x512
 #define PV_HOOK_STORAGE_PAGEDATA                 0x513
+#define PV_HOOK_MODEL_OPEN                       0x520
+#define PV_HOOK_MODEL_PREPARE                    0x521
+#define PV_HOOK_MODEL_RUN                        0x522
+#define PV_HOOK_MODEL_CLOSE                      0x523
+#define PV_HOOK_MODEL_CANCELPREPARE              0x524
+#define PV_HOOK_SPAN_MAKEWIDE                    0x525
+#define PV_HOOK_MODEL_REGISTER                   0x526
+#define PV_HOOK_MODEL_SCHEMA                     0x527
+#define PV_HOOK_MODEL_STATUS                     0x528
+#define PV_HOOK_CONFIG_GET                       0x529
+#define PV_HOOK_CONFIG_ACQUIRE                   0x52A
+#define PV_HOOK_CONFIG_READ                      0x52B
+#define PV_HOOK_CONFIG_RELEASE                   0x52C
+#define PV_HOOK_SECRET_OPEN                      0x52D
+#define PV_HOOK_SECRET_GETKEY                    0x52E
+#define PV_HOOK_SECRET_RELEASEKEY                0x52F
+#define PV_HOOK_IDENTITY_GETCLAIMSSYSTEMIDENTITY 0x530
+#define PV_HOOK_IDENTITY_GETCLAIMSUSERIDENTITY   0x531
+#define PV_HOOK_IDENTITY_SETCLAIMSUSERIDENTITY   0x532
+#define PV_HOOK_IDENTITY_CLEARCLAIMSUSERIDENTITY 0x533
+#define PV_HOOK_IDENTITY_USEDELEGATION           0x534
+#define PV_HOOK_IDENTITY_GETCLAIMSDELEGATEDIDENTITY0x535
+#define PV_HOOK_IDENTITY_USERIDENTITYVERIFIED    0x536
+#define PV_HOOK_CONTEXT_GETREMAININGMS           0x540
+#define PV_HOOK_CONTEXT_ISCANCELLED              0x541
+#define PV_HOOK_CONTEXT_GETCANCELREASON          0x542
+#define PV_HOOK_CONTEXT_SETDEADLINEMS            0x543
+#define PV_HOOK_CONTEXT_CANCEL                   0x544
 
 /* Highest defined host-hook code. The compiler never emits a code above
  * this, so pv_default_host uses it to tell a defined-but-unbound host-
  * fillable primitive (INV-18 default: 0 / NOT_FOUND, mirroring
  * picoscript_vm.py / picovm.js) from a genuinely unknown hook id in
  * malformed bytecode, which fails closed (PV_FAULT_BAD_HOOK). */
-#define PV_HOOK_CODE_MAX 0x513
+#define PV_HOOK_CODE_MAX 0x544
 
 #endif
